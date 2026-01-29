@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis IPAS Kelas 6</title>
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background: url('https://i.ibb.co/6Pq5s6p/hutan-pegunungan.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color:white;
+}
+.container{
+    max-width:500px;
+    margin:auto;
+    background: rgba(0,0,0,0.5);
+    border-radius: 15px;
+    padding: 10px;
+}
+h1{margin:8px;}
+h3{margin:4px;}
+.soal{
+    background: rgba(255,255,255,0.9);
+    color:black;
+    margin:10px;
+    padding:15px;
+    border-radius:15px;
+    font-size:18px;
+}
+.jawaban{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:10px;
+}
+.jawaban button{
+    padding:15px;
+    font-size:16px;
+    border:none;
+    border-radius:15px;
+    background:#2196F3;
+    color:white;
+    transition:0.3s;
+}
+.jawaban button.correct{
+    background: #4CAF50;
+}
+.jawaban button.wrong{
+    background: #F44336;
+}
+.level button{
+    margin:5px;
+    padding:10px 14px;
+    border-radius:12px;
+    border:none;
+    background:#FF9800;
+    color:white;
+}
+.info{
+    font-weight:bold;
+    min-height:30px;
+    font-size:16px;
+}
+.skor{
+    font-size:18px;
+    font-weight:bold;
+}
+footer{
+    font-size:13px;
+    margin:10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🪐 Kuis IPAS – Tata Surya</h1>
+<h3>Kelas 6 – Pergerakan Bumi</h3>
+
+<div class="level">
+Level:
+<button onclick="mulai('mudah')">Mudah</button>
+<button onclick="mulai('sedang')">Sedang</button>
+<button onclick="mulai('sulit')">Sulit</button>
+</div>
+
+<div class="skor">Skor: <span id="skor">0</span></div>
+<div class="soal" id="soal">Pilih level untuk mulai</div>
+
+<div class="jawaban">
+<button onclick="jawab(0)" id="j0"></button>
+<button onclick="jawab(1)" id="j1"></button>
+<button onclick="jawab(2)" id="j2"></button>
+<button onclick="jawab(3)" id="j3"></button>
+</div>
+
+<div class="info" id="info"></div>
+
+<footer>
+Kurikulum Merdeka – Kokurikuler IPAS<br>
+Dibuat oleh: <b>Karyadi</b><br>
+SDN 02 Sungai Laur
+</footer>
+</div>
+
+<!-- Musik instrumen ceria orkestra petualangan -->
+<audio id="musik" loop autoplay>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ================= MUSIK =================
+const musik = document.getElementById("musik");
+
+// ================= SOAL =================
+// Contoh soal 35, dibagi level mudah, sedang, sulit
+const soalBank = {
+mudah:[
+{t:"Pusat tata surya adalah...", j:["Bumi","Mars","Matahari","Bulan"], b:2},
+{t:"Bumi berputar pada porosnya disebut...", j:["Revolusi","Rotasi","Orbit","Gravitasi"], b:1},
+{t:"Planet terdekat Matahari adalah...", j:["Venus","Merkurius","Bumi","Mars"], b:1},
+{t:"Bulan adalah satelit alami dari...", j:["Matahari","Bumi","Mars","Jupiter"], b:1},
+{t:"Planet terbesar adalah...", j:["Jupiter","Saturnus","Bumi","Mars"], b:0},
+{t:"Rotasi bumi menyebabkan...", j:["Siang & malam","Musim","Gerhana","Pasang surut"], b:0},
+{t:"Revolusi bumi menyebabkan...", j:["Musim","Siang malam","Gempa","Pasang surut"], b:0},
+{t:"Matahari adalah bintang jenis...", j:["Supergiant","Katai merah","Yellow Dwarf","Neutron"], b:2},
+{t:"Planet dengan cincin indah adalah...", j:["Mars","Saturnus","Venus","Merkurius"], b:1},
+{t:"Planet merah dikenal sebagai...", j:["Mars","Jupiter","Venus","Bumi"], b:0},
+{t:"Planet terjauh dari Matahari...", j:["Neptunus","Mars","Saturnus","Bumi"], b:0},
+{t:"Planet terdekat dengan bumi...", j:["Mars","Venus","Merkurius","Jupiter"], b:1}
+],
+sedang:[
+{t:"Akibat rotasi bumi adalah...", j:["Siang malam","Musim","Gerhana","Pasang surut"], b:0},
+{t:"Akibat revolusi bumi adalah...", j:["Musim","Siang malam","Gempa","Banjir"], b:0},
+{t:"Bulan mengelilingi bumi dalam waktu...", j:["30 hari","24 jam","365 hari","7 hari"], b:0},
+{t:"Gerhana bulan terjadi ketika...", j:["Bumi di antara Matahari & Bulan","Bulan di antara Matahari & Bumi","Bumi mengelilingi Bulan","Matahari mengelilingi Bumi"], b:0},
+{t:"Planet dengan gravitasi paling besar adalah...", j:["Jupiter","Bumi","Mars","Venus"], b:0},
+{t:"Planet terpanas adalah...", j:["Venus","Merkurius","Mars","Bumi"], b:0},
+{t:"Rotasi bumi memerlukan waktu...", j:["24 jam","365 hari","12 jam","30 hari"], b:0},
+{t:"Revolusi bumi memerlukan waktu...", j:["365 hari","24 jam","30 hari","12 jam"], b:0},
+{t:"Gerak semu tahunan matahari disebut...", j:["Rotasi","Revolusi","Ekliptika","Pasang surut"], b:2},
+{t:"Matahari terbit di...", j:["Timur","Barat","Utara","Selatan"], b:0},
+{t:"Bintang paling dekat dengan bumi...", j:["Alpha Centauri","Sirius","Betelgeuse","Rigel"], b:0},
+{t:"Planet dengan banyak satelit alami adalah...", j:["Jupiter","Mars","Merkurius","Venus"], b:0}
+],
+sulit:[
+{t:"Waktu revolusi bumi adalah...", j:["24 jam","12 jam","365 hari","30 hari"], b:2},
+{t:"Rotasi bumi menyebabkan...", j:["Siang malam","Musim","Gerhana","Pasang surut"], b:0},
+{t:"Perbedaan waktu di berbagai tempat disebabkan oleh...", j:["Rotasi","Revolusi","Gravitasi","Orbit"], b:0},
+{t:"Perbedaan musim di bumi disebabkan oleh...", j:["Rotasi","Revolusi","Bulan","Matahari"], b:1},
+{t:"Bulan tampak berbeda ukuran setiap malam karena...", j:["Fase bulan","Rotasi bumi","Revolusi bumi","Gerhana"], b:0},
+{t:"Ekuator bumi adalah garis...", j:["Lintang 0°","Bujur 0°","Lintang 90°","Bujur 90°"], b:0},
+{t:"Kutub utara dan selatan menerima sinar matahari...", j:["Sama sepanjang tahun","Bervariasi sesuai musim","Selalu panas","Tidak pernah sinar"], b:1},
+{t:"Planet dengan rotasi tercepat adalah...", j:["Jupiter","Merkurius","Bumi","Venus"], b:0},
+{t:"Planet terdingin di tata surya...", j:["Neptunus","Mars","Bumi","Venus"], b:0},
+{t:"Gerhana matahari terjadi saat...", j:["Bulan di antara bumi & matahari","Bumi di antara matahari & bulan","Matahari di antara bumi & bulan","Semua salah"], b:0},
+{t:"Bulan selalu menghadap bumi karena...", j:["Rotasi sinkron","Gravitasi","Orbit cepat","Tidak diketahui"], b:0}
+]
+};
+
+let soal=[], i=0, skor=0;
+
+// ================= MULAI =================
+function mulai(level){
+    musik.play();
+    if(level===
